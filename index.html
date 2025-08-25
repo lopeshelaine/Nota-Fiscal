@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nota Fiscal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .nota-fiscal {
+      background: #fff;
+      padding: 20px;
+      max-width: 700px;
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .info {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .info div {
+      width: 48%;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+    }
+
+    table thead {
+      background: #333;
+      color: #fff;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .total {
+      text-align: right;
+      font-weight: bold;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .qrcode {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 600px) {
+      .info div {
+        width: 100%;
+      }
+      table, thead, tbody, th, td, tr {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="nota-fiscal">
+    <h2>Nota Fiscal</h2>
+
+    <div class="info">
+      <div>
+        <strong>Empresa:</strong> Pato Moto Peças<br>
+        <strong>CNPJ:</strong> 12.345.678/0001-99<br>
+        <strong>Endereço:</strong> Rua das Flores, 123
+      </div>
+      <div>
+        <strong>Cliente:</strong> João da Silva<br>
+        <strong>CPF:</strong> 123.456.789-00<br>
+        <strong>Endereço:</strong> Av. Brasil, 456
+      </div>
+    </div>
+
+    <table id="tabela">
+      <thead>
+        <tr>
+          <th>Descrição</th>
+          <th>Qtd</th>
+          <th>Valor Unitário</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Peça de moto X</td>
+          <td>2</td>
+          <td>50</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>Óleo para motor</td>
+          <td>1</td>
+          <td>35</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="total" id="valorTotal">Valor Total: R$ 0,00</p>
+    <p class="footer">Data: 25/08/2025 - Documento gerado eletronicamente</p>
+
+    <!-- QR Code -->
+    <div class="qrcode">
+      <p><strong>Escaneie o QR Code:</strong></p>
+      <div id="qrcode"></div>
+    </div>
+  </div>
+
+  <!-- Biblioteca QRCode.js -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+  <script>
+    function calcularNota() {
+      const tabela = document.querySelector("#tabela tbody");
+      let totalGeral = 0;
+
+      tabela.querySelectorAll("tr").forEach(linha => {
+        const qtd = parseInt(linha.cells[1].innerText);
+        const valorUnitario = parseFloat(linha.cells[2].innerText);
+        const total = qtd * valorUnitario;
+        linha.cells[3].innerText = "R$ " + total.toFixed(2).replace(".", ",");
+        totalGeral += total;
+      });
+
+      // Atualiza o total na tela
+      document.getElementById("valorTotal").innerText =
+        "Valor Total: R$ " + totalGeral.toFixed(2).replace(".", ",");
+
+      // Gera o QR Code com os dados da nota
+      document.getElementById("qrcode").innerHTML = ""; // limpa antes de gerar
+      new QRCode(document.getElementById("qrcode"), {
+        text: `Nota Fiscal - Pato Moto Peças\nCliente: João da Silva\nTotal: R$ ${totalGeral.toFixed(2)}`,
+        width: 150,
+        height: 150
+      });
+    }
+
+    // Calcula ao carregar a página
+    calcularNota();
+  </script>
+</body>
+</html>
